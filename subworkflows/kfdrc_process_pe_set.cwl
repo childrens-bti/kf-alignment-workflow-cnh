@@ -52,7 +52,15 @@ steps:
         valueFrom: |
           ${
             var basename = self[0];
-            var rg_id = self[1].match(/ID:[A-Za-z0-9-_/]*?([A-Za-z0-9-_]*)\\t/);
+            var rg_id = null;
+            var rg_fields = self[1].split(/\\t|\t/);
+            for (var i = 0; i < rg_fields.length; i++) {
+              if (rg_fields[i].indexOf("ID:") == 0) {
+                var id = rg_fields[i].substring(3).split("/").pop().replace(/[^A-Za-z0-9._-]/g, "_");
+                if (id.length > 0) { rg_id = [rg_fields[i], id]; }
+                break;
+              }
+            }
             var reads_name = inputs.input_reads1.basename.replace(/.f(ast)?[aq](\.gz)?$/,"");
             return [basename, (rg_id != null ? rg_id[1] : "UNKNOWN"),  reads_name, "cutadapt_stats.txt"].join('.');
           }
